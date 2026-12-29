@@ -60,7 +60,9 @@ MemoryPeim (
   EFI_RESOURCE_ATTRIBUTE_TYPE  ResourceAttributes;
   UINT64                       SystemMemoryTop;
   UINT64                       SystemMemorySize;
+  UINT64                       SystemMemoryBase;
   VOID                         *Hob;
+  EFI_STATUS                   MmuStatus;
 
   // Ensure PcdSystemMemorySize has been set
   ASSERT (PcdGet64 (PcdSystemMemorySize) != 0);
@@ -69,7 +71,23 @@ MemoryPeim (
 
   Hob = GetFirstGuidHob (&gArmVirtSystemMemorySizeGuid);
   if (Hob != NULL) {
+    if (GET_GUID_HOB_DATA_SIZE (Hob) != sizeof (UINT64)) {
+      return EFI_COMPROMISED_DATA;
+    }
     SystemMemorySize = *(UINT64 *)GET_GUID_HOB_DATA (Hob);
+  }
+
+  SystemMemoryBase = PcdGet64 (PcdSystemMemoryBase);
+  if (SystemMemorySize == 0 ||
+      SystemMemoryBase > MAX_UINT64 - SystemMemorySize ||
+      (SystemMemoryBase & EFI_PAGE_MASK) != 0 ||
+      (SystemMemorySize & EFI_PAGE_MASK) != 0 ||
+      UefiMemorySize == 0 ||
+      UefiMemoryBase < SystemMemoryBase ||
+      UefiMemorySize > SystemMemorySize ||
+      UefiMemoryBase - SystemMemoryBase >
+        SystemMemorySize - UefiMemorySize) {
+    return EFI_INVALID_PARAMETER;
   }
 
   //
@@ -82,9 +100,10 @@ MemoryPeim (
                         EFI_RESOURCE_ATTRIBUTE_TESTED
                         );
 
-  SystemMemoryTop = PcdGet64 (PcdSystemMemoryBase) + SystemMemorySize;
+  SystemMemoryTop = SystemMemoryBase + SystemMemorySize;
 
-  if (SystemMemoryTop - 1 > MAX_ALLOC_ADDRESS) {
+  if (SystemMemoryBase <= MAX_ALLOC_ADDRESS &&
+      SystemMemoryTop - 1 > MAX_ALLOC_ADDRESS) {
     BuildResourceDescriptorHob (
       EFI_RESOURCE_SYSTEM_MEMORY,
       ResourceAttributes,
@@ -107,8 +126,6 @@ MemoryPeim (
   }
 
   // Build Memory Allocation Hob
-  EFI_STATUS MmuStatus;
-
   MmuStatus = InitMmu ();
 
   if (EFI_ERROR (MmuStatus)) {
