@@ -55,6 +55,56 @@ UefiMain (
     return EFI_COMPROMISED_DATA;
   }
 
+  if (Table[0].Attributes != ARM_MEMORY_REGION_ATTRIBUTE_WRITE_BACK ||
+      Table[1].Attributes != ARM_MEMORY_REGION_ATTRIBUTE_DEVICE ||
+      Table[2].Attributes != ARM_MEMORY_REGION_ATTRIBUTE_DEVICE ||
+      Table[3].Attributes != ARM_MEMORY_REGION_ATTRIBUTE_UNCACHED_UNBUFFERED ||
+      Table[I].PhysicalBase != 0 ||
+      Table[I].VirtualBase != 0 ||
+      Table[I].Attributes != 0) {
+    return EFI_COMPROMISED_DATA;
+  }
+
+  // The production configuration does not enable UART.
+  Status = BuildAppleMmuDescriptors (
+    Ram, Fb, FALSE, Table, A10_MAX_MMU_DESCRIPTORS
+    );
+  if (EFI_ERROR (Status) ||
+      Table[0].Length != Ram.Size ||
+      Table[1].Attributes != ARM_MEMORY_REGION_ATTRIBUTE_DEVICE ||
+      Table[2].PhysicalBase != Fb.Base ||
+      Table[2].Length != Fb.Size ||
+      Table[2].Attributes != ARM_MEMORY_REGION_ATTRIBUTE_UNCACHED_UNBUFFERED ||
+      Table[3].Length != 0) {
+    return EFI_COMPROMISED_DATA;
+  }
+
+  Status = BuildAppleMmuDescriptors (Ram, Fb, TRUE, Table, 4);
+  if (Status != EFI_BUFFER_TOO_SMALL) {
+    return EFI_COMPROMISED_DATA;
+  }
+
+  Status = BuildAppleMmuDescriptors (Ram, Ram, FALSE, Table,
+                                    A10_MAX_MMU_DESCRIPTORS);
+  if (Status != EFI_INVALID_PARAMETER) {
+    return EFI_COMPROMISED_DATA;
+  }
+
+  Fb.Base++;
+  Status = BuildAppleMmuDescriptors (Ram, Fb, FALSE, Table,
+                                    A10_MAX_MMU_DESCRIPTORS);
+  if (Status != EFI_INVALID_PARAMETER) {
+    return EFI_COMPROMISED_DATA;
+  }
+
+  Fb.Base = MAX_UINT64 & ~0xFFFULL;
+  Status = BuildAppleMmuDescriptors (Ram, Fb, FALSE, Table,
+                                    A10_MAX_MMU_DESCRIPTORS);
+  if (Status != EFI_INVALID_PARAMETER) {
+    return EFI_COMPROMISED_DATA;
+  }
+
+  Print (L"\n[OK] Descriptor attributes and invalid-input checks\n");
   Print (L"\n[OK] Descriptor terminator verified\n");
   Print (L"[OK] A10 MMU descriptors generated\n");
 
