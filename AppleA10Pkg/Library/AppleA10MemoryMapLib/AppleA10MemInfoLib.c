@@ -107,7 +107,8 @@ ArmVirtGetMemoryMap (
     &gArmVirtSystemMemorySizeGuid
     );
 
-  if (!MemorySizeHob) {
+  if (!MemorySizeHob ||
+      GET_GUID_HOB_DATA_SIZE (MemorySizeHob) != sizeof (UINT64)) {
     return;
   }
 
@@ -189,6 +190,12 @@ ArmVirtGetMemoryMap (
     while (Count < MAP_CAPACITY &&
            Table[Count].Length != 0) {
       Count++;
+    }
+
+    // A descriptor list must leave room for the firmware overlay
+    // and a zero terminator.
+    if (Count >= MAP_CAPACITY - 1) {
+      return;
     }
 
   } else {
