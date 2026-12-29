@@ -1,0 +1,38 @@
+[Defines]
+  INF_VERSION    = 0x00010005
+  BASE_NAME      = AppleAicDxe
+  FILE_GUID      = 3ab179eb-8b71-4e18-b91c-66fbfd5a0ea5
+  MODULE_TYPE    = DXE_DRIVER
+  VERSION_STRING = 1.0
+  ENTRY_POINT    = AppleAicInitialize
+
+[Sources]
+  AppleAicDxe.c
+  AppleAicCore.c
+  AppleAicRegistry.c
+  AppleAicProtocol.c
+  AppleAicHardware.c
+  AppleAicController.c
+  AppleAicFdt.c
+  AppleAicMmio.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  DebugLib
+  IoLib
+  UefiDriverEntryPoint
+  UefiBootServicesTableLib
+  DxeServicesTableLib
+
+[Protocols]
+  gEfiCpuArchProtocolGuid
+  gHardwareInterruptProtocolGuid
+  gFdtClientProtocolGuid
+
+[Depex]
+  gEfiCpuArchProtocolGuid AND
+  gFdtClientProtocolGuid

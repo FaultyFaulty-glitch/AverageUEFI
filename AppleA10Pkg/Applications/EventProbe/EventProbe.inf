@@ -1,0 +1,19 @@
+[Defines]
+  INF_VERSION    = 0x00010005
+  BASE_NAME      = A10EventProbe
+  FILE_GUID      = 04e8271a-9f16-4ea2-9d08-44df8264da19
+  MODULE_TYPE    = UEFI_APPLICATION
+  VERSION_STRING = 1.0
+  ENTRY_POINT    = UefiMain
+
+[Sources]
+  EventProbe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  UefiApplicationEntryPoint
+  UefiLib
+  UefiBootServicesTableLib
+  TimerLib

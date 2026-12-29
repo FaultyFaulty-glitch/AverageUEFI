@@ -1,0 +1,54 @@
+## @file
+#  This driver is a implementation of the Graphics Output Protocol
+#  for the QEMU ramfb device.
+#
+#  Copyright (c) 2018, Red Hat Inc.
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = AverageFramebufferDxe
+  FILE_GUID                      = 8d8719cb-6247-4b45-a80a-b389fec22051
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+
+  ENTRY_POINT                    = InitializeAverageFramebuffer
+
+[Sources]
+  Gop.c
+  AppleBackend.c
+  QemuHandoffBackend.c
+  FramebufferBackend.h
+
+[Packages]
+  MdePkg/MdePkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+  ArmVirtPkg/ArmVirtPkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  OvmfPkg/OvmfPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  HobLib
+  BaseMemoryLib
+  DebugLib
+  DevicePathLib
+  FrameBufferBltLib
+  MemoryAllocationLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+  QemuFwCfgLib
+
+[Protocols]
+  gFdtClientProtocolGuid
+  gEfiGraphicsOutputProtocolGuid                ## PRODUCES
+
+[Guids]
+  gArmVirtSystemMemorySizeGuid
+  gQemuRamfbGuid
+
+[Depex]
+  gFdtClientProtocolGuid

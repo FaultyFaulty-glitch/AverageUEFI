@@ -1,0 +1,35 @@
+[Defines]
+  INF_VERSION    = 0x00010005
+  BASE_NAME      = AppleFramebufferDxe
+  FILE_GUID      = bca8b9af-cb3a-4b85-931c-6a69fc8e4150
+  MODULE_TYPE    = DXE_DRIVER
+  VERSION_STRING = 1.0
+  ENTRY_POINT    = InitializeAverageFramebuffer
+
+[Sources]
+  Gop.c
+  AppleHandoffBackend.c
+  AppleFramebufferHandoff.h
+  FramebufferBackend.h
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+
+[LibraryClasses]
+  BaseLib
+  HobLib
+  BaseMemoryLib
+  DebugLib
+  DevicePathLib
+  FrameBufferBltLib
+  MemoryAllocationLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEfiGraphicsOutputProtocolGuid
+
+[Depex]
+  TRUE

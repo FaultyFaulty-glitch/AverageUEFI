@@ -1,0 +1,27 @@
+[Defines]
+  INF_VERSION   = 0x00010005
+  BASE_NAME     = A10AicLive
+  FILE_GUID     = 3817f414-a12d-4267-ae32-89dfc35da581
+  MODULE_TYPE   = UEFI_APPLICATION
+  VERSION_STRING = 1.0
+  ENTRY_POINT   = UefiMain
+
+[Sources]
+  AicLive.c
+  AppleAicHardware.c
+  AppleAicController.c
+  AppleAicCore.c
+  AppleAicRegistry.c
+  AppleAicProtocol.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+
+[LibraryClasses]
+  UefiApplicationEntryPoint
+  UefiLib
+  UefiBootServicesTableLib
+
+[Protocols]
+  gHardwareInterruptProtocolGuid

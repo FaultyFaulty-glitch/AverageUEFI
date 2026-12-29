@@ -1,0 +1,37 @@
+[Defines]
+  INF_VERSION    = 0x00010005
+  BASE_NAME      = AppleTimerFiqDxe
+  FILE_GUID      = 85a1d51c-d7aa-4ac4-b697-33bdbe0a1152
+  MODULE_TYPE    = DXE_DRIVER
+  VERSION_STRING = 1.0
+  ENTRY_POINT    = AppleTimerFiqInitialize
+
+[Sources]
+  AppleTimerFiqDxe.c
+  AppleTimerCore.c
+  AppleTimerProtocol.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+  ArmPkg/ArmPkg.dec
+  ArmPlatformPkg/ArmPlatformPkg.dec
+
+[LibraryClasses]
+  ArmLib
+  BaseLib
+  ArmGenericTimerCounterLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+  DebugLib
+  PcdLib
+
+[Protocols]
+  gEfiTimerArchProtocolGuid
+  gEfiCpuArchProtocolGuid
+
+[Pcd]
+  gEmbeddedTokenSpaceGuid.PcdTimerPeriod
+
+[Depex]
+  gEfiCpuArchProtocolGuid

@@ -1,0 +1,22 @@
+[Defines]
+  INF_VERSION   = 0x00010005
+  BASE_NAME     = A10FiqTimer
+  FILE_GUID     = 88e643cb-9725-48fb-bde2-8bac3cd5fc61
+  MODULE_TYPE   = UEFI_APPLICATION
+  VERSION_STRING = 1.0
+  ENTRY_POINT   = UefiMain
+
+[Sources]
+  FiqTimer.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  UefiApplicationEntryPoint
+  UefiLib
+  IoLib
+  UefiBootServicesTableLib
+
+[Protocols]
+  gEfiCpuArchProtocolGuid

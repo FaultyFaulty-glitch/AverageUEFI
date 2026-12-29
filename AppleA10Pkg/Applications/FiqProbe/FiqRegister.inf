@@ -1,0 +1,21 @@
+[Defines]
+  INF_VERSION   = 0x00010005
+  BASE_NAME     = A10FiqRegister
+  FILE_GUID     = 78bd3d51-94e0-463b-b78b-fbf619162ed7
+  MODULE_TYPE   = UEFI_APPLICATION
+  VERSION_STRING = 1.0
+  ENTRY_POINT   = UefiMain
+
+[Sources]
+  FiqRegister.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  UefiApplicationEntryPoint
+  UefiLib
+  UefiBootServicesTableLib
+
+[Protocols]
+  gEfiCpuArchProtocolGuid

@@ -1,0 +1,21 @@
+[Defines]
+  INF_VERSION   = 0x00010005
+  BASE_NAME     = A10FiqProbe
+  FILE_GUID     = 5d6011f4-1bcb-4f3a-a151-2d28c7c71e32
+  MODULE_TYPE   = UEFI_APPLICATION
+  VERSION_STRING = 1.0
+  ENTRY_POINT   = UefiMain
+
+[Sources]
+  FiqProbe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  UefiApplicationEntryPoint
+  UefiLib
+  UefiBootServicesTableLib
+
+[Protocols]
+  gEfiCpuArchProtocolGuid

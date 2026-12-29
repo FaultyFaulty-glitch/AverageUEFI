@@ -1,0 +1,19 @@
+[Defines]
+  INF_VERSION   = 0x00010005
+  BASE_NAME     = A10TimerProbe
+  FILE_GUID     = 30b4ee61-cae6-46e7-91c3-b9ca5e228611
+  MODULE_TYPE   = UEFI_APPLICATION
+  VERSION_STRING = 1.0
+  ENTRY_POINT   = UefiMain
+
+[Sources]
+  TimerProbe.c
+  AppleTimerCore.c
+  AppleTimerProtocol.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  UefiApplicationEntryPoint
+  UefiLib

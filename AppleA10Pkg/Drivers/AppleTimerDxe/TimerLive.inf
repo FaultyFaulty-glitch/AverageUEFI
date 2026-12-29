@@ -1,0 +1,24 @@
+[Defines]
+  INF_VERSION   = 0x00010005
+  BASE_NAME     = A10TimerLive
+  FILE_GUID     = 1892e847-c80a-41c1-b6eb-bf9c6bd322ae
+  MODULE_TYPE   = UEFI_APPLICATION
+  VERSION_STRING = 1.0
+  ENTRY_POINT   = UefiMain
+
+[Sources]
+  TimerLive.c
+  AppleTimerCore.c
+  AppleTimerProtocol.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  UefiApplicationEntryPoint
+  UefiLib
+  IoLib
+  UefiBootServicesTableLib
+
+[Protocols]
+  gEfiCpuArchProtocolGuid

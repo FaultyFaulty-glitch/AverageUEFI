@@ -1,0 +1,21 @@
+[Defines]
+  INF_VERSION   = 0x00010005
+  BASE_NAME     = A10AicProbe
+  FILE_GUID     = 42c04adc-22fb-41bf-a614-9d945e365a71
+  MODULE_TYPE   = UEFI_APPLICATION
+  VERSION_STRING = 1.0
+  ENTRY_POINT   = UefiMain
+
+[Sources]
+  AicProbe.c
+  AppleAicCore.c
+  AppleAicRegistry.c
+  AppleAicProtocol.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+
+[LibraryClasses]
+  UefiApplicationEntryPoint
+  UefiLib

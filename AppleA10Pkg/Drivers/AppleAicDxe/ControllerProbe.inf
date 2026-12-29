@@ -1,0 +1,23 @@
+[Defines]
+  INF_VERSION   = 0x00010005
+  BASE_NAME     = A10AicController
+  FILE_GUID     = bf4e5031-650d-4d97-9aed-056b51a1de37
+  MODULE_TYPE   = UEFI_APPLICATION
+  VERSION_STRING = 1.0
+  ENTRY_POINT   = UefiMain
+
+[Sources]
+  ControllerProbe.c
+  AppleAicHardware.c
+  AppleAicController.c
+  AppleAicCore.c
+  AppleAicRegistry.c
+  AppleAicProtocol.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+
+[LibraryClasses]
+  UefiApplicationEntryPoint
+  UefiLib

@@ -1,0 +1,22 @@
+[Defines]
+  INF_VERSION   = 0x00010005
+  BASE_NAME     = A10FiqDelivery
+  FILE_GUID     = da6bf738-e1f5-4a55-9f38-c4d1784c4af0
+  MODULE_TYPE   = UEFI_APPLICATION
+  VERSION_STRING = 1.0
+  ENTRY_POINT   = UefiMain
+
+[Sources]
+  FiqDelivery.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  UefiApplicationEntryPoint
+  UefiLib
+  IoLib
+  UefiBootServicesTableLib
+
+[Protocols]
+  gEfiCpuArchProtocolGuid
