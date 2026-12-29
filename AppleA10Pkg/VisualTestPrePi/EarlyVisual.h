@@ -168,6 +168,20 @@ InitializeEarlyVisual (VOID)
 
   __asm__ volatile ("dsb sy" ::: "memory");
 
+  // Read back one pixel per stripe in the synthetic visual-test profile.
+  // This verifies CPU-visible stores, not display-controller scanout.
+  for (Y = 0; Y < Height; Y += 16) {
+    Color = (Y < 16) ? 0x00FF0000 :
+            (Y < 32) ? 0x0000FF00 : 0x000000FF;
+    if (Info.PixelFormat == PixelRedGreenBlueReserved8BitPerColor) {
+      Color = ((Color & 0xFF) << 16) | (Color & 0xFF00) |
+              ((Color >> 16) & 0xFF);
+    }
+    if (Pixels[(UINTN)Y * Info.PixelsPerScanLine] != Color) {
+      return EFI_DEVICE_ERROR;
+    }
+  }
+
   return EFI_SUCCESS;
 }
 

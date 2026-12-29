@@ -164,7 +164,11 @@ AverageFramebufferGraphicsOutputSetMode (
       __func__,
       Status
       ));
+    return Status;
   }
+
+  // Order framebuffer stores before returning to the caller.
+  MemoryFence ();
 
   return EFI_SUCCESS;
 }
@@ -185,7 +189,9 @@ AverageFramebufferGraphicsOutputBlt (
   IN  UINTN                              Delta
   )
 {
-  return FrameBufferBlt (
+  RETURN_STATUS Status;
+
+  Status = FrameBufferBlt (
            mAverageFramebufferFrameBufferBltConfigure,
            BltBuffer,
            BltOperation,
@@ -197,6 +203,14 @@ AverageFramebufferGraphicsOutputBlt (
            Height,
            Delta
            );
+
+  if (!RETURN_ERROR (Status) && BltOperation != EfiBltVideoToBltBuffer) {
+    // The reserved-framebuffer profiles use non-cacheable memory.
+    // Ordering is not a substitute for cache clean on a cacheable backend.
+    MemoryFence ();
+  }
+
+  return Status;
 }
 
 STATIC EFI_GRAPHICS_OUTPUT_PROTOCOL  mAverageFramebufferGraphicsOutput = {

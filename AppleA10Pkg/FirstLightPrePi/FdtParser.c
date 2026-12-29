@@ -81,6 +81,7 @@ CopyFdt (
   IN    VOID  *FdtSource
   )
 {
-  FdtPack (FdtSource);
+  // AverageFindMemnode has checked the source and destination capacity.
+  // Do not mutate the input DTB or depend on an in-place pack succeeding.
   CopyMem (FdtDest, FdtSource, FdtTotalSize (FdtSource));
 }

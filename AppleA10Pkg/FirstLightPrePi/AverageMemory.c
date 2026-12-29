@@ -6,6 +6,8 @@
 #include "EarlyFramebuffer.h"
 
 #define MAX_REGIONS 64
+// The FirstLight FDF reserves 96 KiB for header, DTB and temporary stack.
+#define FIRSTLIGHT_MAX_DTB_SIZE 0x10000U
 
 BOOLEAN
 AverageFindMemnode (
@@ -30,17 +32,30 @@ AverageFindMemnode (
 
   UINT64 Selected;
   UINT64 SafeEnd;
+  UINT64 PrefixEnd;
+  UINT64 ReservationEnd;
+  UINT64 FdtBase;
+  UINT32 FdtSize;
   MEMORY_REGION Framebuffer;
   EFI_STATUS FbStatus;
   BOOLEAN Covered;
 
-  if (FdtCheckHeader (Fdt) != 0) {
+  if (Fdt == NULL || MemoryBase == NULL || MemorySize == NULL ||
+      FdtCheckHeader (Fdt) != 0) {
     return FALSE;
   }
 
-  // Conservative DTB size limit.
-  // Leave room for the temporary stack.
-  if (FdtTotalSize (Fdt) > 0x4000) {
+  FdtSize = FdtTotalSize (Fdt);
+  FdtBase = (UINT64)(UINTN)Fdt;
+
+  // Keep the copied DTB disjoint from the temporary stack and FV.
+  // The input buffer must be readable for the complete DTB.
+  if (FdtSize < sizeof (FDT_HEADER) ||
+      FdtSize > FIRSTLIGHT_MAX_DTB_SIZE ||
+      FdtBase > MAX_UINT64 - FdtSize ||
+      ImageSize == 0 || ImageBase > MAX_UINT64 - ImageSize ||
+      (FdtBase < ImageBase + ImageSize &&
+       ImageBase < FdtBase + FdtSize)) {
     return FALSE;
   }
 
@@ -66,6 +81,11 @@ AverageFindMemnode (
 
   Ram.Size = ((UINT64)Fdt32ToCpu (Reg[2]) << 32)
              | Fdt32ToCpu (Reg[3]);
+
+  if (Ram.Size == 0 || Ram.Base > MAX_UINT64 - Ram.Size ||
+      (Ram.Base & 0xFFF) != 0) {
+    return FALSE;
+  }
 
   // Read the FDT reservation table.
   Entries = FdtGetNumberOfReserveMapEntries (Fdt);
@@ -191,13 +211,40 @@ AverageFindMemnode (
 
   ActualCount = Count;
 
+  // The current resource HOB and MMU implementation exposes one
+  // contiguous RAM range. If a reservation splits it, use only the
+  // page-aligned prefix before the first reserved page. Do not expose
+  // memory beyond the hole or create a cacheable alias of the framebuffer.
+  PrefixEnd = Ram.Base + Ram.Size;
+  for (I = 0; I < ActualCount; I++) {
+    if (Reserved[I].Size == 0 ||
+        Reserved[I].Base > MAX_UINT64 - Reserved[I].Size) {
+      return FALSE;
+    }
+
+    ReservationEnd = Reserved[I].Base + Reserved[I].Size;
+    if (Reserved[I].Base < PrefixEnd && ReservationEnd > Ram.Base) {
+      if (Reserved[I].Base <= Ram.Base) {
+        return FALSE;
+      }
+      PrefixEnd = Reserved[I].Base & ~0xFFFULL;
+    }
+  }
+
+  PrefixEnd &= ~0xFFFULL;
+  if (PrefixEnd <= Ram.Base) {
+    return FALSE;
+  }
+
+  Ram.Size = PrefixEnd - Ram.Base;
+
   // Avoid the loaded firmware and original DTB.
   Reserved[Count++] = (MEMORY_REGION) {
     ImageBase, ImageSize
   };
 
   Reserved[Count++] = (MEMORY_REGION) {
-    (UINT64)(UINTN)Fdt, FdtTotalSize (Fdt)
+    FdtBase, FdtSize
   };
 
   if (!SelectMemoryRegion (
@@ -209,9 +256,8 @@ AverageFindMemnode (
 
   SafeEnd = Selected + RequiredSize;
 
-  // This initial implementation only supports a
-  // conservative top-of-RAM reservation.
-  // Reject reservations inside the exposed RAM.
+  // Defensive check: the contiguous exposed prefix must not
+  // intersect any permanent reservation.
   for (I = 0; I < ActualCount; I++) {
     if (Reserved[I].Base < SafeEnd &&
         Reserved[I].Base + Reserved[I].Size > Ram.Base) {

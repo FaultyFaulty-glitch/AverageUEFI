@@ -143,7 +143,8 @@ ArmVirtGetMemoryMap (
 
   if (Ram.Base == QEMU_DRAM_BASE) {
 
-    // QEMU compatibility path.
+    // QEMU compatibility path. Use the same uncached framebuffer
+    // memory type as the native descriptor path for visual regression tests.
 
     if (!AppendRegion (
           Table, &Count,
@@ -164,7 +165,7 @@ ArmVirtGetMemoryMap (
     if (!AppendRegion (
           Table, &Count,
           Framebuffer.Base, Framebuffer.Size,
-          ARM_MEMORY_REGION_ATTRIBUTE_WRITE_BACK
+          ARM_MEMORY_REGION_ATTRIBUTE_UNCACHED_UNBUFFERED
           )) {
       return;
     }
